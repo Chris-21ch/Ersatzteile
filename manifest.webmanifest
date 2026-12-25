@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Rasenmähen-Abrechnung",
+  "short_name": "Rasenmähen",
+  "description": "Arbeiten erfassen und Monatsabrechnungen erstellen",
+  "lang": "de-AT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f4",
+  "theme_color": "#28633b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
