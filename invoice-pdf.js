@@ -22,6 +22,11 @@ function saveInvoicePdf() {
     while (rest.length > 78) { let cut = rest.lastIndexOf(' ', 78); if (cut < 1) cut = 78; line(rest.slice(0, cut)); rest = rest.slice(cut).trimStart(); }
     if (rest) line(rest);
   });
+  if (typeof invoiceLogo !== 'undefined') {
+    const width = 175, height = width * invoiceLogo.height / invoiceLogo.width;
+    commands += `q ${width} 0 0 ${height.toFixed(2)} 40 ${(y - height).toFixed(2)} cm /Logo Do Q\n`;
+    y -= height + 18;
+  }
   line('Rechnung', 24, true);
   line('KERN-Ersatzteile', 14, true);
   wrapped(field('sellerAddress'));
@@ -54,11 +59,16 @@ function saveInvoicePdf() {
   y -= 12; line('Fällig am: ' + field('dueDate')); line('IBAN: ' + field('iban'));
   pages.push(commands);
   const objects = ['', '<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  const logoId = typeof invoiceLogo !== 'undefined' ? objects.length : null;
+  if (logoId) {
+    const imageStream = invoiceLogo.hex + '>';
+    objects.push(`<< /Type /XObject /Subtype /Image /Width ${invoiceLogo.width} /Height ${invoiceLogo.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length ${imageStream.length} >>\nstream\n${imageStream}\nendstream`);
+  }
   const kids = [];
   pages.forEach(stream => {
     const pageId = objects.length, streamId = pageId + 1;
     kids.push(`${pageId} 0 R`);
-    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${streamId} 0 R >>`);
+    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> ${logoId ? `/XObject << /Logo ${logoId} 0 R >>` : ''} >> /Contents ${streamId} 0 R >>`);
     objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
   });
   objects[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
